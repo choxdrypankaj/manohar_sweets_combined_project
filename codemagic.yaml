@@ -1,10 +1,10 @@
-# Builds Manhor Sweets Note Book for Android. Two workflows are available in Codemagic:
-#   android-release : smaller, faster APK (signed with the Flutter debug key, fine for sharing)
-#   android-debug   : bigger APK, useful when troubleshooting
+
+# Manohar Sweets Khata Book - Free Codemagic builds
+
 workflows:
   android-release:
-    name: Manhor Sweets Note Book - Android release APK
-    instance_type: linux_x2
+    name: Manohar Sweets - Android Release APK
+    instance_type: mac_mini_m2
     max_build_duration: 40
     environment:
       flutter: stable
@@ -22,8 +22,8 @@ workflows:
       - build/app/outputs/flutter-apk/*.apk
 
   android-debug:
-    name: Manhor Sweets Note Book - Android debug APK
-    instance_type: linux_x2
+    name: Manohar Sweets - Android Debug APK
+    instance_type: mac_mini_m2
     max_build_duration: 40
     environment:
       flutter: stable

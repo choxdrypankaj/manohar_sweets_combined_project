@@ -19,3 +19,14 @@ key.properties
 .env.*
 .dart_tool/
 build/
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+*-service-account*.json
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+.dart_tool/
+build/

@@ -1,0 +1,59 @@
+
+name: Build Manohar Sweets Khata Book APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android Test APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Configure Firebase
+        env:
+          FIREBASE_CONFIG_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          python3 -c "import os,pathlib; p=pathlib.Path('google-services.json'); p.write_text(os.environ['FIREBASE_CONFIG_JSON'])"
+          python3 -m json.tool google-services.json > /dev/null
+
+      - name: Generate Android project
+        run: flutter create --platforms=android --project-name smart_khata --org com.smartkhata .
+
+      - name: Configure Android and Firebase
+        run: python3 tools/setup_android.py
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check Dart code
+        run: flutter analyze
+
+      - name: Build Debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Manohar-Sweets-Test-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only a signed-in app (the app signs in silently/anonymously) may touch the
+    // shop's data, and only for this one shop. Everything else is denied.
+    function signedIn() { return request.auth != null; }
+
+    match /shops/{shopId} {
+      allow read, write: if signedIn() && shopId == 'SHOP_001';
+    }
+    match /shops/{shopId}/{document=**} {
+      allow read, write: if signedIn() && shopId == 'SHOP_001';
+    }
+
+    // Backup status written ONLY by the trusted backup function (Admin SDK bypasses rules).
+    // The app may read it to show "Last backup"; nobody can write it from a phone.
+    match /system/{document=**} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}
